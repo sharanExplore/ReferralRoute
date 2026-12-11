@@ -1,0 +1,255 @@
+/* Referrals Dashboard, Metrics Grid, Tracked Contacts & Roadmap Styling */
+
+.rr-metrics-container {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-xl);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rr-metrics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rr-metrics-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rr-text-primary);
+}
+
+.rr-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.rr-metric-card {
+  background-color: var(--rr-bg-inset);
+  border: 1px solid var(--rr-border-strong);
+  border-radius: var(--rr-radius-md);
+  padding: 8px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rr-metric-card--messaged {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.rr-metric-card--replied {
+  border-color: rgba(168, 85, 247, 0.4);
+}
+
+.rr-metric-card--received {
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.rr-metric-number {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--rr-text-bright);
+}
+
+.rr-metric-label {
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--rr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+
+.rr-all-contacts-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-xl);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rr-all-contacts-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rr-all-contacts-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rr-text-primary);
+}
+
+.rr-all-contacts-sub {
+  font-size: 10px;
+  color: var(--rr-text-dim);
+}
+
+.rr-all-contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rr-all-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--rr-bg-inset);
+  padding: 6px 8px;
+  border-radius: var(--rr-radius-md);
+  border: 1px solid var(--rr-border-subtle);
+  gap: 8px;
+}
+
+.rr-all-contact-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.rr-all-contact-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rr-text-soft);
+  display: block;
+}
+
+.rr-all-contact-job {
+  font-size: 10px;
+  color: var(--rr-blue-light);
+  display: block;
+}
+
+.rr-mini-status-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--rr-radius-sm);
+  border-width: 1px;
+  border-style: solid;
+  flex-shrink: 0;
+}
+
+.rr-referral-explainer-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-xl);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rr-explainer-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rr-explainer-badge {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--rr-blue-light);
+  text-transform: uppercase;
+}
+
+.rr-explainer-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rr-text-primary);
+}
+
+.rr-comparison-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rr-comp-box--active {
+  background-color: var(--rr-bg-inset);
+  border: 1px solid var(--rr-navy-deep);
+  border-radius: var(--rr-radius-md);
+  padding: 8px 10px;
+}
+
+.rr-comp-box--next {
+  background-color: var(--rr-bg-inset);
+  border: 1px solid var(--rr-border-strong);
+  border-radius: var(--rr-radius-md);
+  padding: 8px 10px;
+}
+
+.rr-comp-status {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--rr-green);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.rr-comp-status--pending {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--rr-amber);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.rr-comp-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--rr-text-primary);
+  margin-bottom: 2px;
+}
+
+.rr-comp-text {
+  font-size: 10px;
+  color: var(--rr-text-muted);
+  line-height: 1.35;
+}
+
+.rr-active-job-context-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-lg);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rr-active-job-context-label {
+  font-size: 10px;
+  color: var(--rr-text-dim);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.rr-active-job-context-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--rr-text-primary);
+  font-size: 13px;
+}
+
+.rr-quick-search-btn {
+  padding: 4px 8px;
+  border-radius: var(--rr-radius-sm);
+  background-color: var(--rr-linkedin);
+  color: var(--rr-text-bright);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rr-quick-search-btn:hover {
+  filter: brightness(1.08);
+}

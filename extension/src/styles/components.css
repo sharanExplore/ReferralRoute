@@ -1,0 +1,212 @@
+/* Reusable UI Components: Toast, Buttons, Badges, Cards, Status Indicators */
+
+.rr-toast-banner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 100;
+  background-color: var(--rr-navy-deep);
+  color: var(--rr-blue-tint);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: var(--rr-radius-lg);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--rr-blue-border);
+}
+
+.rr-toast-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--rr-blue-light);
+  flex-shrink: 0;
+}
+
+.rr-refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background-color: var(--rr-bg-muted);
+  border: 1px solid var(--rr-border-strong);
+  color: var(--rr-blue-soft);
+  padding: 5px 9px;
+  border-radius: var(--rr-radius-md);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.rr-refresh-btn:hover {
+  background-color: var(--rr-border-strong);
+}
+
+.rr-refresh-text {
+  font-size: 11px;
+}
+
+.rr-spinning-icon {
+  animation: spin 1s linear infinite;
+}
+
+.rr-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-2xl);
+  padding: 14px;
+  border: 1px solid var(--rr-border-subtle);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.rr-primary-action-btn {
+  margin-top: 6px;
+  width: 100%;
+  padding: 10px;
+  background-color: var(--rr-blue-primary);
+  color: var(--rr-text-bright);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--rr-radius-lg);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.rr-primary-action-btn:hover:not(:disabled) {
+  background-color: var(--rr-blue-dark);
+}
+
+.rr-secondary-action-btn {
+  margin-top: 6px;
+  width: 100%;
+  padding: 10px;
+  background-color: var(--rr-bg-muted);
+  color: var(--rr-blue-soft);
+  border: 1px solid var(--rr-border-strong);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--rr-radius-lg);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.rr-secondary-action-btn:hover:not(:disabled) {
+  background-color: var(--rr-border-strong);
+}
+
+.rr-primary-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: var(--rr-radius-lg);
+  background: linear-gradient(135deg, var(--rr-blue-primary) 0%, var(--rr-blue-dark) 100%);
+  color: var(--rr-text-bright);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.rr-saved-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: var(--rr-radius-lg);
+  background-color: var(--rr-green-bg);
+  border: 1px solid var(--rr-green);
+  color: var(--rr-green-soft);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rr-count-badge {
+  font-size: 10px;
+  font-weight: 700;
+  background-color: var(--rr-bg-muted);
+  color: var(--rr-blue-light);
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--rr-blue-border);
+}
+
+.rr-count-badge--compact {
+  padding: 1px 6px;
+}
+
+.rr-pipeline-status-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--rr-radius-sm);
+  background-color: rgba(37, 99, 235, 0.15);
+  color: var(--rr-blue-soft);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.rr-pipeline-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rr-pipeline-meta-pill {
+  font-size: 9px;
+  color: var(--rr-text-secondary);
+  background-color: var(--rr-bg-subtle);
+  padding: 2px 6px;
+  border-radius: var(--rr-radius-sm);
+}
+
+.rr-pipeline-meta-pill--salary {
+  font-size: 9px;
+  color: var(--rr-green-light);
+  background-color: rgba(16, 185, 129, 0.15);
+  padding: 2px 6px;
+  border-radius: var(--rr-radius-sm);
+  font-weight: 600;
+}
+
+/* Status color themes for dropdowns and mini badges */
+.rr-status--not-contacted {
+  background-color: var(--rr-bg-muted);
+  color: var(--rr-text-muted);
+  border-color: var(--rr-border-strong);
+}
+
+.rr-status--messaged {
+  background-color: rgba(37, 99, 235, 0.2);
+  color: var(--rr-blue-soft);
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.rr-status--replied {
+  background-color: rgba(168, 85, 247, 0.2);
+  color: var(--rr-purple-light);
+  border-color: rgba(168, 85, 247, 0.5);
+}
+
+.rr-status--referral-received {
+  background-color: rgba(16, 185, 129, 0.2);
+  color: var(--rr-green-light);
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible {
+  outline: 1px solid var(--rr-blue-border);
+  outline-offset: 1px;
+}

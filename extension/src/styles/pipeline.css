@@ -1,0 +1,668 @@
+/* Pipeline Cards, Job Detail Hub, and Contact Management Styling */
+
+.rr-empty-pipeline-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-xl);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 28px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.rr-empty-icon {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.rr-empty-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--rr-text-primary);
+}
+
+.rr-empty-desc {
+  font-size: 11px;
+  color: var(--rr-text-muted);
+  line-height: 1.4;
+  max-width: 260px;
+}
+
+.rr-pipeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rr-pipeline-item {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-lg);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rr-pipeline-item-clickable-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.rr-pipeline-item-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.rr-pipeline-job-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rr-text-soft);
+  line-height: 1.2;
+}
+
+.rr-pipeline-company {
+  font-size: 11px;
+  color: var(--rr-blue-light);
+  font-weight: 600;
+}
+
+.rr-pipeline-contacts-pill {
+  font-size: 9px;
+  color: var(--rr-blue-soft);
+  background-color: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  padding: 2px 6px;
+  border-radius: var(--rr-radius-sm);
+  font-weight: 600;
+}
+
+.rr-pipeline-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+  align-items: center;
+}
+
+.rr-pipeline-manage-contacts-btn {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: var(--rr-radius-sm);
+  background-color: var(--rr-navy-deep);
+  border: 1px solid var(--rr-blue-primary);
+  color: var(--rr-blue-tint);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rr-pipeline-manage-contacts-btn:hover {
+  background-color: var(--rr-blue-dark);
+}
+
+.rr-pipeline-referral-btn {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: var(--rr-radius-sm);
+  background-color: var(--rr-navy-accent);
+  border: 1px solid var(--rr-navy-border);
+  color: var(--rr-blue-soft);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rr-pipeline-referral-btn:hover:not(:disabled) {
+  background-color: var(--rr-navy-deep);
+}
+
+.rr-pipeline-link-btn {
+  padding: 5px 8px;
+  border-radius: var(--rr-radius-sm);
+  background-color: var(--rr-bg-muted);
+  border: 1px solid var(--rr-border-strong);
+  color: var(--rr-text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rr-pipeline-link-btn:hover {
+  background-color: var(--rr-border-strong);
+}
+
+.rr-pipeline-delete-btn {
+  padding: 5px 8px;
+  border-radius: var(--rr-radius-sm);
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--rr-red-light);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rr-pipeline-delete-btn:hover {
+  background-color: rgba(239, 68, 68, 0.28);
+}
+
+/* Job Detail Hub */
+.rr-detail-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.rr-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--rr-bg-muted);
+  border: 1px solid var(--rr-border-strong);
+  color: var(--rr-blue-soft);
+  padding: 6px 10px;
+  border-radius: var(--rr-radius-md);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rr-back-btn:hover {
+  background-color: var(--rr-border-strong);
+}
+
+.rr-detail-scope-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--rr-blue-light);
+  background-color: rgba(37, 99, 235, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.rr-detail-job-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-xl);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rr-detail-job-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rr-company-avatar-small {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--rr-radius-md);
+  background-color: var(--rr-blue-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--rr-text-bright);
+  flex-shrink: 0;
+}
+
+.rr-detail-job-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rr-text-primary);
+  line-height: 1.25;
+  margin: 0;
+}
+
+.rr-detail-job-company {
+  font-size: 11px;
+  color: var(--rr-blue-light);
+  font-weight: 600;
+}
+
+.rr-detail-actions-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.rr-find-referrals-main-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: var(--rr-radius-md);
+  background-color: var(--rr-linkedin);
+  color: var(--rr-text-bright);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 6px rgba(10, 102, 194, 0.3);
+}
+
+.rr-find-referrals-main-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.rr-detail-view-job-btn {
+  padding: 8px 12px;
+  border-radius: var(--rr-radius-md);
+  background-color: var(--rr-bg-muted);
+  border: 1px solid var(--rr-border-strong);
+  color: var(--rr-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rr-detail-view-job-btn:hover {
+  background-color: var(--rr-border-strong);
+}
+
+/* Contacts Section */
+.rr-contacts-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.rr-contacts-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rr-contacts-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rr-contacts-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rr-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin: 0;
+}
+
+.rr-add-contact-btn {
+  padding: 4px 10px;
+  border-radius: var(--rr-radius-md);
+  background-color: var(--rr-blue-primary);
+  color: var(--rr-text-bright);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+.rr-add-contact-btn:hover {
+  background-color: var(--rr-blue-dark);
+}
+
+/* Contact Form */
+.rr-contact-form-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-xl);
+  border: 1px solid var(--rr-blue-primary);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.2);
+}
+
+.rr-contact-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rr-contact-form-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rr-blue-soft);
+}
+
+.rr-form-close-btn {
+  background: none;
+  border: none;
+  color: var(--rr-text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.rr-form-close-btn:hover {
+  color: var(--rr-text-primary);
+}
+
+.rr-form-error-banner {
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: var(--rr-red-soft);
+  padding: 6px 10px;
+  border-radius: var(--rr-radius-md);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rr-form-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rr-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rr-form-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--rr-text-secondary);
+  text-transform: uppercase;
+}
+
+.rr-required-star {
+  color: var(--rr-red-light);
+}
+
+.rr-form-input,
+.rr-form-select,
+.rr-form-textarea {
+  width: 100%;
+  padding: 7px 9px;
+  background-color: var(--rr-bg-input);
+  border: 1px solid var(--rr-border-subtle);
+  border-radius: var(--rr-radius-md);
+  color: var(--rr-text-primary);
+  font-size: 11px;
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.rr-form-input:focus,
+.rr-form-select:focus,
+.rr-form-textarea:focus {
+  border-color: var(--rr-blue-border);
+}
+
+.rr-form-select {
+  cursor: pointer;
+}
+
+.rr-form-textarea {
+  height: 52px;
+  resize: none;
+}
+
+.rr-form-btn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.rr-form-submit-btn {
+  flex: 1;
+  padding: 8px;
+  background-color: var(--rr-blue-primary);
+  color: var(--rr-text-bright);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--rr-radius-md);
+  cursor: pointer;
+  border: none;
+}
+
+.rr-form-submit-btn:hover {
+  background-color: var(--rr-blue-dark);
+}
+
+.rr-form-cancel-btn {
+  padding: 8px 12px;
+  background-color: var(--rr-bg-muted);
+  border: 1px solid var(--rr-border-strong);
+  color: var(--rr-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--rr-radius-md);
+  cursor: pointer;
+}
+
+.rr-form-cancel-btn:hover {
+  background-color: var(--rr-border-strong);
+}
+
+/* Contacts Empty & List */
+.rr-empty-contacts-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-lg);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 20px 14px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.rr-empty-contacts-icon {
+  font-size: 24px;
+}
+
+.rr-empty-contacts-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rr-text-primary);
+  margin: 0;
+}
+
+.rr-empty-contacts-desc {
+  font-size: 11px;
+  color: var(--rr-text-muted);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.rr-empty-add-contact-btn {
+  margin-top: 6px;
+  padding: 6px 12px;
+  background-color: var(--rr-bg-muted);
+  border: 1px solid var(--rr-blue-border);
+  color: var(--rr-blue-soft);
+  border-radius: var(--rr-radius-md);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rr-empty-add-contact-btn:hover {
+  background-color: var(--rr-border-strong);
+}
+
+.rr-contacts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rr-contact-item-card {
+  background-color: var(--rr-bg-surface);
+  border-radius: var(--rr-radius-lg);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rr-contact-card-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rr-contact-card-identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rr-contact-identity-text {
+  min-width: 0;
+}
+
+.rr-contact-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--rr-bg-muted);
+  border: 1px solid var(--rr-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rr-blue-light);
+  flex-shrink: 0;
+}
+
+.rr-contact-card-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--rr-text-bright);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.rr-contact-card-role {
+  font-size: 10px;
+  color: var(--rr-text-secondary);
+}
+
+.rr-contact-card-role--muted {
+  font-size: 10px;
+  color: var(--rr-text-dim);
+  font-style: italic;
+}
+
+.rr-status-dropdown {
+  padding: 3px 8px;
+  border-radius: var(--rr-radius-md);
+  font-size: 10px;
+  font-weight: 600;
+  border-width: 1px;
+  border-style: solid;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.rr-contact-url-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--rr-bg-inset);
+  padding: 4px 8px;
+  border-radius: var(--rr-radius-sm);
+  border: 1px solid var(--rr-border-subtle);
+}
+
+.rr-contact-url-icon {
+  flex-shrink: 0;
+  color: var(--rr-linkedin);
+}
+
+.rr-contact-url-link {
+  font-size: 10px;
+  color: var(--rr-blue-light);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.rr-contact-url-link:hover {
+  text-decoration: underline;
+}
+
+.rr-contact-notes-box {
+  background-color: var(--rr-bg-input);
+  border-radius: var(--rr-radius-sm);
+  border: 1px solid var(--rr-border-subtle);
+  padding: 6px 8px;
+  font-size: 10px;
+  color: var(--rr-text-secondary);
+  line-height: 1.35;
+}
+
+.rr-notes-label {
+  font-weight: 700;
+  color: var(--rr-text-muted);
+}
+
+.rr-contact-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.rr-contact-edit-btn {
+  padding: 3px 8px;
+  background-color: var(--rr-bg-muted);
+  border: 1px solid var(--rr-border-strong);
+  color: var(--rr-text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: var(--rr-radius-sm);
+  cursor: pointer;
+}
+
+.rr-contact-edit-btn:hover {
+  background-color: var(--rr-border-strong);
+}
+
+.rr-contact-delete-btn {
+  padding: 3px 8px;
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--rr-red-light);
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: var(--rr-radius-sm);
+  cursor: pointer;
+}
+
+.rr-contact-delete-btn:hover {
+  background-color: rgba(239, 68, 68, 0.28);
+}

@@ -437,15 +437,15 @@ export async function runPhase1RegressionTests() {
     console.log('✓ Regression 8: Chrome storage error handling passed.');
   }
 
-  // 9. Spinner Animation in index.css
+  // 9. Spinner Animation in global.css
   {
-    const css = fs.readFileSync(path.join(extensionRoot, 'src', 'index.css'), 'utf8');
+    const css = fs.readFileSync(path.join(extensionRoot, 'src', 'styles', 'global.css'), 'utf8');
     assert.match(
       css,
       /@keyframes\s+spin\s*\{[\s\S]*transform:\s*rotate\(0deg\)[\s\S]*transform:\s*rotate\(360deg\)/,
-      'index.css must define @keyframes spin animation'
+      'global.css must define @keyframes spin animation'
     );
-    console.log('✓ Regression 9: @keyframes spin animation verified in index.css.');
+    console.log('✓ Regression 9: @keyframes spin animation verified in src/styles/global.css.');
   }
 
   console.log('--- All Phase 1 Regression Tests Passed Successfully ---');

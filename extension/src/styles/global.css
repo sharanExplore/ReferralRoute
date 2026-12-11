@@ -1,0 +1,129 @@
+:root {
+  /* Typography */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Theme Colors - Dark Navy Palette */
+  --rr-bg-root: #0b0f19;
+  --rr-bg-surface: #111827;
+  --rr-bg-elevated: #0f172a;
+  --rr-bg-inset: #0a0f1d;
+  --rr-bg-input: #070b13;
+  --rr-bg-nav: #090d16;
+  --rr-bg-drawer: #0b1120;
+  --rr-bg-subtle: #1a2236;
+  --rr-bg-muted: #1e293b;
+
+  /* Borders */
+  --rr-border-subtle: #1e293b;
+  --rr-border-strong: #334155;
+  --rr-border-nav: #162032;
+  --rr-border-meta: #243049;
+
+  /* Text */
+  --rr-text-primary: #f8fafc;
+  --rr-text-bright: #ffffff;
+  --rr-text-soft: #f1f5f9;
+  --rr-text-body: #e2e8f0;
+  --rr-text-secondary: #cbd5e1;
+  --rr-text-muted: #94a3b8;
+  --rr-text-dim: #64748b;
+
+  /* Brand & Accent Blues */
+  --rr-blue-primary: #2563eb;
+  --rr-blue-dark: #1d4ed8;
+  --rr-blue-light: #60a5fa;
+  --rr-blue-soft: #93c5fd;
+  --rr-blue-tint: #eff6ff;
+  --rr-blue-border: #3b82f6;
+  --rr-linkedin: #0a66c2;
+  --rr-navy-accent: #172554;
+  --rr-navy-border: #1e40af;
+  --rr-navy-deep: #1e3a8a;
+
+  /* Semantic Status Colors */
+  --rr-green: #10b981;
+  --rr-green-light: #34d399;
+  --rr-green-soft: #a7f3d0;
+  --rr-green-bg: #064e3b;
+  --rr-red: #ef4444;
+  --rr-red-light: #f87171;
+  --rr-red-soft: #fca5a5;
+  --rr-amber: #f59e0b;
+  --rr-purple: #a855f7;
+  --rr-purple-light: #c084fc;
+  --rr-warn-bg: #2e1065;
+  --rr-warn-border: #6b21a8;
+
+  /* Radii */
+  --rr-radius-sm: 4px;
+  --rr-radius-md: 6px;
+  --rr-radius-lg: 8px;
+  --rr-radius-xl: 10px;
+  --rr-radius-2xl: 12px;
+
+  color: var(--rr-text-soft);
+  background-color: var(--rr-bg-root);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 380px;
+  min-height: 560px;
+  max-height: 590px;
+  background-color: var(--rr-bg-root);
+  color: var(--rr-text-soft);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  user-select: none;
+}
+
+/* Custom sleek scrollbar for popup */
+body::-webkit-scrollbar {
+  width: 5px;
+}
+
+body::-webkit-scrollbar-track {
+  background: var(--rr-bg-root);
+}
+
+body::-webkit-scrollbar-thumb {
+  background: var(--rr-bg-muted);
+  border-radius: var(--rr-radius-sm);
+}
+
+body::-webkit-scrollbar-thumb:hover {
+  background: var(--rr-border-strong);
+}
+
+#root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  outline: none;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

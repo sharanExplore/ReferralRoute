@@ -8,6 +8,23 @@ export const REFERRAL_STATUSES = [
   'Referral received',
 ];
 
+/**
+ * Returns the semantic CSS class modifier for a referral contact status.
+ */
+export function getStatusClassName(status) {
+  switch (status) {
+    case 'Messaged':
+      return 'rr-status--messaged';
+    case 'Replied':
+      return 'rr-status--replied';
+    case 'Referral received':
+      return 'rr-status--referral-received';
+    case 'Not contacted':
+    default:
+      return 'rr-status--not-contacted';
+  }
+}
+
 const TRACKING_QUERY_PARAMS = new Set([
   'trk',
   'trkinfo',

@@ -493,4 +493,8 @@ import {
 
 console.log('--- All ReferralRoute QA Unit Tests Passed Successfully ---');
 
+import { runPhase1RegressionTests } from './phase1-regression-tests.js';
+await runPhase1RegressionTests();
+
+
 

@@ -8,10 +8,91 @@ export const REFERRAL_STATUSES = [
   'Referral received',
 ];
 
+const TRACKING_QUERY_PARAMS = new Set([
+  'trk',
+  'trkinfo',
+  'lipi',
+  'licu',
+  'miniprofileurn',
+  'originalsubdomain',
+  'original_referer',
+  'refid',
+  'trackingid',
+  'fbclid',
+  'gclid',
+  'dclid',
+  'msclkid',
+  'igshid',
+  'mc_cid',
+  'mc_eid',
+  '_hsenc',
+  '_hsmi',
+  'hsctatracking',
+  'midtoken',
+  'midsig',
+  'otptoken',
+  'eid',
+  'sid',
+  'locale',
+]);
+
+function isTrackingParam(paramName) {
+  const lower = (paramName || '').toLowerCase();
+  return lower.startsWith('utm_') || TRACKING_QUERY_PARAMS.has(lower);
+}
+
 /**
- * Validates and normalizes profile URLs (e.g. LinkedIn profiles).
+ * Checks whether a hostname is a legitimate linkedin.com domain or subdomain.
+ */
+export function isValidLinkedInHostname(hostname) {
+  if (!hostname || typeof hostname !== 'string') return false;
+  const lower = hostname.toLowerCase();
+  return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*linkedin\.com$/.test(lower);
+}
+
+/**
+ * Normalizes a LinkedIn profile URL to its canonical form for reliable storage and comparison:
+ * - Enforces https:// protocol
+ * - Lowercases hostname and strips leading www.
+ * - Lowercases path and strips unnecessary trailing slashes
+ * - Strips tracking query parameters and URL hash fragments
+ */
+export function normalizeProfileUrl(url) {
+  if (!url || typeof url !== 'string' || !url.trim()) {
+    return '';
+  }
+
+  let trimmed = url.trim();
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    trimmed = 'https://' + trimmed.replace(/^\/+/, '');
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return '';
+    }
+    const cleanHost = parsed.hostname.toLowerCase().replace(/^www\./, '');
+    const cleanPath = parsed.pathname.replace(/\/+$/, '').toLowerCase();
+
+    const keptParams = new URLSearchParams();
+    for (const [key, value] of parsed.searchParams.entries()) {
+      if (!isTrackingParam(key)) {
+        keptParams.append(key, value);
+      }
+    }
+    const queryStr = keptParams.toString();
+    return `https://${cleanHost}${cleanPath}${queryStr ? `?${queryStr}` : ''}`;
+  } catch (e) {
+    return trimmed.toLowerCase();
+  }
+}
+
+/**
+ * Validates LinkedIn profile URLs.
  * Allows empty URLs (as profile URL is optional).
- * Automatically prepends https:// if missing.
+ * Accepts only HTTP/HTTPS URLs on legitimate linkedin.com domains with a profile path (/in/ or /pub/).
+ * Automatically prepends https:// if protocol is omitted.
  */
 export function validateProfileUrl(url) {
   if (!url || typeof url !== 'string' || !url.trim()) {
@@ -19,31 +100,61 @@ export function validateProfileUrl(url) {
   }
 
   let trimmed = url.trim();
-  // Auto-prepend https:// if protocol is omitted
-  if (!/^https?:\/\//i.test(trimmed)) {
-    trimmed = 'https://' + trimmed;
+  const schemeMatch = trimmed.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+  if (schemeMatch) {
+    const scheme = schemeMatch[1].toLowerCase();
+    if ((scheme !== 'http' && scheme !== 'https') || !/^https?:\/\//i.test(trimmed)) {
+      return {
+        valid: false,
+        message: 'Invalid URL protocol. Only HTTP and HTTPS LinkedIn profile URLs are allowed.',
+      };
+    }
+  } else {
+    trimmed = 'https://' + trimmed.replace(/^\/+/, '');
   }
 
   try {
     const parsed = new URL(trimmed);
-    if (!parsed.hostname || !parsed.hostname.includes('.')) {
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return {
         valid: false,
-        message: 'Invalid URL. Please enter a valid web or LinkedIn profile URL.',
+        message: 'Invalid URL protocol. Only HTTP and HTTPS LinkedIn profile URLs are allowed.',
       };
     }
-    return { valid: true, cleanUrl: parsed.href };
+    if (parsed.username || parsed.password) {
+      return {
+        valid: false,
+        message: 'Invalid LinkedIn profile URL.',
+      };
+    }
+    if (!isValidLinkedInHostname(parsed.hostname)) {
+      return {
+        valid: false,
+        message: 'Please enter a legitimate LinkedIn profile URL (e.g. https://linkedin.com/in/username).',
+      };
+    }
+    if (!/^\/(in|pub)\/[^/?#]+/i.test(parsed.pathname)) {
+      return {
+        valid: false,
+        message: 'Please enter a valid LinkedIn profile URL path (e.g. linkedin.com/in/username).',
+      };
+    }
+    return {
+      valid: true,
+      cleanUrl: parsed.href,
+      normalizedUrl: normalizeProfileUrl(parsed.href),
+    };
   } catch (e) {
     return {
       valid: false,
-      message: 'Invalid URL format. Please enter a valid URL.',
+      message: 'Invalid URL format. Please enter a valid LinkedIn profile URL.',
     };
   }
 }
 
 /**
  * Validates contact input fields before saving.
- * Checks for required name, valid URL, and duplicates within the same saved job.
+ * Checks for required name, valid LinkedIn profile URL, and duplicates within the same saved job.
  */
 export function validateContactInput({
   name,
@@ -66,14 +177,18 @@ export function validateContactInput({
     return { valid: false, error: urlCheck.message };
   }
 
+  const normalizedInputUrl = urlCheck.cleanUrl
+    ? normalizeProfileUrl(urlCheck.cleanUrl)
+    : '';
+
   // Duplicate check scoped to the same job
   const isDuplicate = existingContacts.some((c) => {
     if (c.id === currentContactId) return false;
     if (c.jobId !== jobId) return false;
 
-    // Duplicate by profile URL (if both provided)
-    if (urlCheck.cleanUrl && c.profileUrl) {
-      if (c.profileUrl.toLowerCase() === urlCheck.cleanUrl.toLowerCase()) {
+    // Duplicate by canonical normalized profile URL (if both provided)
+    if (normalizedInputUrl && c.profileUrl) {
+      if (normalizeProfileUrl(c.profileUrl) === normalizedInputUrl) {
         return true;
       }
     }
@@ -97,7 +212,7 @@ export function validateContactInput({
     valid: true,
     data: {
       cleanName,
-      cleanUrl: urlCheck.cleanUrl,
+      cleanUrl: normalizedInputUrl,
     },
   };
 }

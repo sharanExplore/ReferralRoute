@@ -55,8 +55,8 @@
   function extractCanonicalUrl(detailPane) {
     const href = window.location.href;
 
-    // 1. Direct job URL format: /jobs/view/1234567890/
-    const directMatch = href.match(/\/jobs\/view\/(\d+)/i);
+    // 1. Direct job URL format: /jobs/view/1234567890/ or /jobs/view/title-1234567890/
+    const directMatch = href.match(/\/jobs\/view\/(?:[^/?#]*-)?(\d+)/i);
     if (directMatch && directMatch[1]) {
       return {
         jobId: directMatch[1],
@@ -82,7 +82,7 @@
     if (detailPane && detailPane.querySelector) {
       const viewLink = detailPane.querySelector('a[href*="/jobs/view/"]');
       if (viewLink && viewLink.href) {
-        const match = viewLink.href.match(/\/jobs\/view\/(\d+)/i);
+        const match = viewLink.href.match(/\/jobs\/view\/(?:[^/?#]*-)?(\d+)/i);
         if (match && match[1]) {
           return {
             jobId: match[1],
@@ -106,13 +106,32 @@
           canonicalUrl: `https://www.linkedin.com/jobs/view/${attrId}/`,
         };
       }
+      if (activeItem.querySelector) {
+        const activeLink = activeItem.querySelector('a[href*="/jobs/view/"]');
+        if (activeLink && activeLink.href) {
+          const match = activeLink.href.match(/\/jobs\/view\/(?:[^/?#]*-)?(\d+)/i);
+          if (match && match[1]) {
+            return {
+              jobId: match[1],
+              canonicalUrl: `https://www.linkedin.com/jobs/view/${match[1]}/`,
+            };
+          }
+        }
+      }
     }
 
-    // 5. Clean base URL fallback without tracking queries
+    // 5. Never use generic LinkedIn search/collections/list URLs as a unique job identifier
     const cleanHref = href.split('?')[0].split('#')[0];
+    if (/\/jobs\/view\/[^/?#]+/i.test(cleanHref)) {
+      return {
+        jobId: null,
+        canonicalUrl: cleanHref,
+      };
+    }
+
     return {
       jobId: null,
-      canonicalUrl: cleanHref,
+      canonicalUrl: null,
     };
   }
 
@@ -127,26 +146,24 @@
         const data = Array.isArray(parsed)
           ? parsed.find((item) => item['@type'] === 'JobPosting')
           : parsed['@type'] === 'JobPosting'
-          ? parsed
-          : null;
+            ? parsed
+            : null;
 
         if (data) {
           let loc = null;
           if (typeof data.jobLocation?.address === 'string') {
             loc = data.jobLocation.address;
           } else if (data.jobLocation?.address?.addressLocality) {
-            loc = `${data.jobLocation.address.addressLocality}${
-              data.jobLocation.address.addressRegion
+            loc = `${data.jobLocation.address.addressLocality}${data.jobLocation.address.addressRegion
                 ? ', ' + data.jobLocation.address.addressRegion
                 : ''
-            }`;
+              }`;
           }
 
           let sal = null;
           if (data.baseSalary?.value?.value) {
-            sal = `${data.baseSalary.currency || '$'}${data.baseSalary.value.value} ${
-              data.baseSalary.value.unitText || ''
-            }`.trim();
+            sal = `${data.baseSalary.currency || '$'}${data.baseSalary.value.value} ${data.baseSalary.value.unitText || ''
+              }`.trim();
           }
 
           return {
@@ -430,19 +447,24 @@
 
   // Register safe message handler
   const messageHandler = (request, sender, sendResponse) => {
-    if (request.type === 'SCAN_LINKEDIN_JOB') {
-      try {
-        const result = scanLinkedInJob();
+    if (!request || typeof request !== 'object' || request.type !== 'SCAN_LINKEDIN_JOB') {
+      return false;
+    }
+
+    Promise.resolve()
+      .then(() => scanLinkedInJob())
+      .then((result) => {
         sendResponse(result);
-      } catch (err) {
+      })
+      .catch((err) => {
         sendResponse({
           success: false,
           reason: 'EXTRACTION_ERROR',
-          message: `Error inspecting LinkedIn page: ${err.message}`,
+          message: `Error inspecting LinkedIn page: ${err?.message || 'Unknown error'}`,
         });
-      }
-    }
-    return true; // Keep asynchronous channel open
+      });
+
+    return true; // Keep asynchronous channel open only for SCAN_LINKEDIN_JOB
   };
 
   if (typeof window !== 'undefined') {

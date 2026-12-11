@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   REFERRAL_STATUSES,
   validateContactInput,
@@ -9,6 +9,16 @@ import {
   removeContactsForJob,
   calculateStatusMetrics,
 } from './contact-utils.js';
+import {
+  isLinkedInTabUrl,
+  isSameJob,
+  isSpecificJobUrl,
+  isValidCompanyName,
+  buildPeopleSearchUrl,
+  buildReferralDraft,
+  copyTextToClipboard,
+  saveToChromeStorage,
+} from './job-utils.js';
 
 export function getStatusBadgeStyle(status) {
   switch (status) {
@@ -63,15 +73,41 @@ export default function App() {
   const [showArchInfo, setShowArchInfo] = useState(false);
   const [copiedDraft, setCopiedDraft] = useState(false);
 
-  const triggerToast = (msg) => {
+  const toastTimerRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  const triggerToast = useCallback((msg) => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(''), 2600);
-  };
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage('');
+      toastTimerRef.current = null;
+    }, 2600);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   // Load saved jobs and referral contacts from chrome.storage.local
   const loadSavedData = useCallback(() => {
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
       chrome.storage.local.get(['savedJobs', 'referralContacts', 'contacts'], (result) => {
+        if (chrome.runtime?.lastError) {
+          triggerToast(
+            `Failed to load saved data: ${chrome.runtime.lastError.message || 'Storage error'}`
+          );
+          return;
+        }
         if (result && Array.isArray(result.savedJobs)) {
           setSavedJobs(result.savedJobs);
         } else {
@@ -86,7 +122,7 @@ export default function App() {
         }
       });
     }
-  }, []);
+  }, [triggerToast]);
 
   // Scan the active tab for LinkedIn job postings
   const scanActiveTab = useCallback(() => {
@@ -126,9 +162,8 @@ export default function App() {
         return;
       }
 
-      const url = currentTab.url.toLowerCase();
       // Strictly enforce LinkedIn-only
-      if (!url.includes('linkedin.com')) {
+      if (!isLinkedInTabUrl(currentTab.url)) {
         renderWithFeedbackDelay(() => {
           setScanStatus('NOT_LINKEDIN');
           setErrorMessage(
@@ -230,122 +265,96 @@ export default function App() {
     scanActiveTab();
   }, [loadSavedData, scanActiveTab]);
 
-  // Check if current detected job is saved (prioritizing canonicalUrl; fallback to title+company only if canonicalUrl is absent)
+  // Check if current detected job is saved (never matches on generic search URLs)
   const isCurrentJobSaved = Boolean(
-    detectedJob &&
-      savedJobs.some((j) => {
-        if (detectedJob.canonicalUrl && j.canonicalUrl) {
-          return j.canonicalUrl === detectedJob.canonicalUrl;
-        }
-        return j.title === detectedJob.title && j.company === detectedJob.company;
-      })
+    detectedJob && savedJobs.some((j) => isSameJob(j, detectedJob))
   );
 
-  // Helper to persist contacts in state and chrome.storage.local
-  const persistContacts = (updatedContacts) => {
-    setContacts(updatedContacts);
-    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-      chrome.storage.local.set({ referralContacts: updatedContacts });
-    }
-  };
-
   // Save or remove job in chrome.storage.local (with cascading contact cleanup)
-  const handleToggleSaveJob = () => {
+  const handleToggleSaveJob = async () => {
     if (!detectedJob) return;
 
     if (isCurrentJobSaved) {
       // Find job being removed
-      const jobToRemove = savedJobs.find((j) => {
-        if (detectedJob.canonicalUrl && j.canonicalUrl) {
-          return j.canonicalUrl === detectedJob.canonicalUrl;
-        }
-        return j.title === detectedJob.title && j.company === detectedJob.company;
-      });
+      const jobToRemove = savedJobs.find((j) => isSameJob(j, detectedJob));
 
       // Remove job
-      const updatedJobs = savedJobs.filter((j) => {
-        if (detectedJob.canonicalUrl && j.canonicalUrl) {
-          return j.canonicalUrl !== detectedJob.canonicalUrl;
-        }
-        return !(j.title === detectedJob.title && j.company === detectedJob.company);
-      });
+      const updatedJobs = savedJobs.filter((j) => !isSameJob(j, detectedJob));
 
       // Cascade remove contacts associated with this job
       const updatedContacts = jobToRemove
         ? removeContactsForJob(contacts, jobToRemove.id)
         : contacts;
 
-      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-        chrome.storage.local.set(
-          { savedJobs: updatedJobs, referralContacts: updatedContacts },
-          () => {
-            setSavedJobs(updatedJobs);
-            setContacts(updatedContacts);
-            if (jobToRemove && selectedJobId === jobToRemove.id) {
-              setSelectedJobId(null);
-            }
-            triggerToast('Job removed from saved pipeline.');
-          }
-        );
-      } else {
-        setSavedJobs(updatedJobs);
-        setContacts(updatedContacts);
-        if (jobToRemove && selectedJobId === jobToRemove.id) {
-          setSelectedJobId(null);
-        }
+      const storageResult = await saveToChromeStorage({
+        savedJobs: updatedJobs,
+        referralContacts: updatedContacts,
+      });
+
+      if (!storageResult.success) {
+        triggerToast(`Could not remove job: ${storageResult.error || 'Storage error.'}`);
+        return;
       }
+
+      setSavedJobs(updatedJobs);
+      setContacts(updatedContacts);
+      if (jobToRemove && selectedJobId === jobToRemove.id) {
+        setSelectedJobId(null);
+      }
+      triggerToast('Job removed from saved pipeline.');
     } else {
       // Prevent duplicates
+      const validCanonicalUrl = isSpecificJobUrl(detectedJob.canonicalUrl)
+        ? detectedJob.canonicalUrl
+        : null;
       const jobRecord = {
         id: detectedJob.jobId || `job-${Date.now()}`,
+        jobId: detectedJob.jobId || null,
         title: detectedJob.title,
         company: detectedJob.company,
         location: detectedJob.location,
         workplaceType: detectedJob.workplaceType,
         employmentType: detectedJob.employmentType,
         salary: detectedJob.salary,
-        canonicalUrl: detectedJob.canonicalUrl,
+        canonicalUrl: validCanonicalUrl,
         savedAt: new Date().toISOString(),
         status: 'Saved',
       };
 
       const updated = [jobRecord, ...savedJobs];
-      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-        chrome.storage.local.set({ savedJobs: updated }, () => {
-          setSavedJobs(updated);
-          triggerToast('Job saved to ReferralRoute pipeline!');
-        });
-      } else {
-        setSavedJobs(updated);
+      const storageResult = await saveToChromeStorage({ savedJobs: updated });
+
+      if (!storageResult.success) {
+        triggerToast(`Could not save job: ${storageResult.error || 'Storage error.'}`);
+        return;
       }
+
+      setSavedJobs(updated);
+      triggerToast('Job saved to ReferralRoute pipeline!');
     }
   };
 
   // Remove specific job from pipeline tab (with cascading contact cleanup)
-  const handleRemoveFromPipeline = (jobToRemove) => {
+  const handleRemoveFromPipeline = async (jobToRemove) => {
     const updatedJobs = savedJobs.filter((j) => j.id !== jobToRemove.id);
     const updatedContacts = removeContactsForJob(contacts, jobToRemove.id);
 
-    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-      chrome.storage.local.set(
-        { savedJobs: updatedJobs, referralContacts: updatedContacts },
-        () => {
-          setSavedJobs(updatedJobs);
-          setContacts(updatedContacts);
-          if (selectedJobId === jobToRemove.id) {
-            setSelectedJobId(null);
-          }
-          triggerToast('Removed job and associated contacts from pipeline.');
-        }
-      );
-    } else {
-      setSavedJobs(updatedJobs);
-      setContacts(updatedContacts);
-      if (selectedJobId === jobToRemove.id) {
-        setSelectedJobId(null);
-      }
-      triggerToast('Removed job and associated contacts from pipeline.');
+    const storageResult = await saveToChromeStorage({
+      savedJobs: updatedJobs,
+      referralContacts: updatedContacts,
+    });
+
+    if (!storageResult.success) {
+      triggerToast(`Could not remove job: ${storageResult.error || 'Storage error.'}`);
+      return;
     }
+
+    setSavedJobs(updatedJobs);
+    setContacts(updatedContacts);
+    if (selectedJobId === jobToRemove.id) {
+      setSelectedJobId(null);
+    }
+    triggerToast('Removed job and associated contacts from pipeline.');
   };
 
   // Contact CRUD Handlers
@@ -388,7 +397,7 @@ export default function App() {
     setContactFormError('');
   };
 
-  const handleSaveContact = (jobId) => {
+  const handleSaveContact = async (jobId) => {
     const validation = validateContactInput({
       name: contactFormData.name,
       profileUrl: contactFormData.profileUrl,
@@ -415,7 +424,15 @@ export default function App() {
       });
 
       const updatedList = contacts.map((c) => (c.id === editingContactId ? updated : c));
-      persistContacts(updatedList);
+      const storageResult = await saveToChromeStorage({ referralContacts: updatedList });
+      if (!storageResult.success) {
+        const errMsg = storageResult.error || 'Failed to save contact to storage.';
+        setContactFormError(errMsg);
+        triggerToast(errMsg);
+        return;
+      }
+
+      setContacts(updatedList);
       triggerToast('Contact updated successfully!');
     } else {
       const newContact = createContactRecord({
@@ -428,37 +445,59 @@ export default function App() {
       });
 
       const updatedList = [newContact, ...contacts];
-      persistContacts(updatedList);
+      const storageResult = await saveToChromeStorage({ referralContacts: updatedList });
+      if (!storageResult.success) {
+        const errMsg = storageResult.error || 'Failed to save contact to storage.';
+        setContactFormError(errMsg);
+        triggerToast(errMsg);
+        return;
+      }
+
+      setContacts(updatedList);
       triggerToast('Referral contact added!');
     }
 
     handleCancelContactForm();
   };
 
-  const handleDeleteContact = (contactId) => {
+  const handleDeleteContact = async (contactId) => {
     const updated = removeContactById(contacts, contactId);
-    persistContacts(updated);
+    const storageResult = await saveToChromeStorage({ referralContacts: updated });
+    if (!storageResult.success) {
+      triggerToast(`Could not delete contact: ${storageResult.error || 'Storage error.'}`);
+      return;
+    }
+
+    setContacts(updated);
     if (editingContactId === contactId) {
       handleCancelContactForm();
     }
     triggerToast('Contact deleted.');
   };
 
-  const handleQuickStatusChange = (contactId, newStatus) => {
+  const handleQuickStatusChange = async (contactId, newStatus) => {
     const existing = contacts.find((c) => c.id === contactId);
     if (!existing) return;
 
     const updated = updateContactRecord(existing, { status: newStatus });
     const updatedList = contacts.map((c) => (c.id === contactId ? updated : c));
-    persistContacts(updatedList);
+    const storageResult = await saveToChromeStorage({ referralContacts: updatedList });
+    if (!storageResult.success) {
+      triggerToast(`Could not update status: ${storageResult.error || 'Storage error.'}`);
+      return;
+    }
+
+    setContacts(updatedList);
     triggerToast(`Status updated: "${newStatus}"`);
   };
 
   // Launch LinkedIn People Search for 1st & 2nd degree connections at the company
   const handleSearchCompanyConnections = (companyName) => {
-    if (!companyName) return;
-    const query = encodeURIComponent(companyName);
-    const searchUrl = `https://www.linkedin.com/search/results/people/?keywords=${query}&network=%5B%22F%22%2C%22S%22%5D`;
+    const searchUrl = buildPeopleSearchUrl(companyName);
+    if (!searchUrl) {
+      triggerToast('Company name is missing or unspecified for this job.');
+      return;
+    }
     if (typeof chrome !== 'undefined' && chrome.tabs) {
       chrome.tabs.create({ url: searchUrl });
     } else {
@@ -477,16 +516,34 @@ export default function App() {
   };
 
   // Copy referral message draft
-  const handleCopyReferralDraft = (text) => {
-    navigator.clipboard?.writeText(text);
+  const handleCopyReferralDraft = async (text) => {
+    if (!text) {
+      triggerToast('Referral draft is unavailable without a valid company name.');
+      return;
+    }
+
+    const result = await copyTextToClipboard(text);
+    if (!result.success) {
+      setCopiedDraft(false);
+      triggerToast(result.error || 'Failed to copy draft to clipboard.');
+      return;
+    }
+
     setCopiedDraft(true);
     triggerToast('Outreach draft copied to clipboard!');
-    setTimeout(() => setCopiedDraft(false), 2000);
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedDraft(false);
+      copyTimerRef.current = null;
+    }, 2000);
   };
 
-  const referralDraftTemplate = detectedJob
-    ? `Hi [Name], I noticed you work at ${detectedJob.company}. I'm preparing an application for the ${detectedJob.title} role and would love to ask 2 quick questions about your team's focus. If open to it, I'd greatly appreciate an internal referral. Thanks for your time!`
-    : '';
+  const hasValidDetectedCompany = Boolean(
+    detectedJob && isValidCompanyName(detectedJob.company)
+  );
+  const referralDraftTemplate = buildReferralDraft(detectedJob);
 
   return (
     <div style={styles.container}>
@@ -812,17 +869,31 @@ export default function App() {
                   {/* Immediate Action: Live LinkedIn People Search */}
                   <div style={styles.referralActionCard}>
                     <h4 style={styles.referralCardHeading}>
-                      Find Connections at {detectedJob.company}
+                      {hasValidDetectedCompany
+                        ? `Find Connections at ${detectedJob.company}`
+                        : 'Company Name Required for People Search'}
                     </h4>
                     <p style={styles.referralCardDesc}>
-                      Filter LinkedIn for 1st & 2nd degree connections currently
-                      working at {detectedJob.company} to ask for an internal referral.
+                      {hasValidDetectedCompany
+                        ? `Filter LinkedIn for 1st & 2nd degree connections currently working at ${detectedJob.company} to ask for an internal referral.`
+                        : 'A valid company name was not detected on this listing. LinkedIn People Search is disabled until a company is identified.'}
                     </p>
                     <button
                       onClick={() =>
                         handleSearchCompanyConnections(detectedJob.company)
                       }
-                      style={styles.linkedinSearchBtn}
+                      disabled={!hasValidDetectedCompany}
+                      style={{
+                        ...styles.linkedinSearchBtn,
+                        ...(hasValidDetectedCompany
+                          ? {}
+                          : { opacity: 0.45, cursor: 'not-allowed' }),
+                      }}
+                      title={
+                        hasValidDetectedCompany
+                          ? `Search connections at ${detectedJob.company}`
+                          : 'Company name is missing or not specified'
+                      }
                     >
                       <svg
                         width="16"
@@ -844,7 +915,18 @@ export default function App() {
                         onClick={() =>
                           handleCopyReferralDraft(referralDraftTemplate)
                         }
-                        style={styles.copyDraftBtn}
+                        disabled={!hasValidDetectedCompany}
+                        style={{
+                          ...styles.copyDraftBtn,
+                          ...(hasValidDetectedCompany
+                            ? {}
+                            : { opacity: 0.45, cursor: 'not-allowed' }),
+                        }}
+                        title={
+                          hasValidDetectedCompany
+                            ? 'Copy outreach draft to clipboard'
+                            : 'Referral draft unavailable without a valid company name'
+                        }
                       >
                         {copiedDraft ? '✓ Copied' : '📋 Copy Draft'}
                       </button>
@@ -852,6 +934,7 @@ export default function App() {
                     <textarea
                       readOnly
                       value={referralDraftTemplate}
+                      placeholder="Referral draft unavailable: company name not specified on this job listing."
                       style={styles.draftTextArea}
                     />
                   </div>
@@ -954,8 +1037,18 @@ export default function App() {
                       <div style={styles.detailActionsRow}>
                         <button
                           onClick={() => handleSearchCompanyConnections(selectedJob.company)}
-                          style={styles.findReferralsMainBtn}
-                          title="Open LinkedIn search for connections at this company"
+                          disabled={!isValidCompanyName(selectedJob.company)}
+                          style={{
+                            ...styles.findReferralsMainBtn,
+                            ...(isValidCompanyName(selectedJob.company)
+                              ? {}
+                              : { opacity: 0.45, cursor: 'not-allowed' }),
+                          }}
+                          title={
+                            isValidCompanyName(selectedJob.company)
+                              ? 'Open LinkedIn search for connections at this company'
+                              : 'Company name is missing or not specified'
+                          }
                         >
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
@@ -1299,8 +1392,18 @@ export default function App() {
 
                             <button
                               onClick={() => handleSearchCompanyConnections(job.company)}
-                              style={styles.pipelineReferralBtn}
-                              title="Search referral contacts for this company on LinkedIn"
+                              disabled={!isValidCompanyName(job.company)}
+                              style={{
+                                ...styles.pipelineReferralBtn,
+                                ...(isValidCompanyName(job.company)
+                                  ? {}
+                                  : { opacity: 0.45, cursor: 'not-allowed' }),
+                              }}
+                              title={
+                                isValidCompanyName(job.company)
+                                  ? 'Search referral contacts for this company on LinkedIn'
+                                  : 'Company name is missing or not specified'
+                              }
                             >
                               Find Referrals
                             </button>
@@ -1433,7 +1536,7 @@ export default function App() {
               </div>
             </div>
 
-            {detectedJob && (
+            {detectedJob && hasValidDetectedCompany && (
               <div style={styles.activeJobContextCard}>
                 <span style={styles.activeJobContextLabel}>Active Target Company:</span>
                 <div style={styles.activeJobContextRow}>

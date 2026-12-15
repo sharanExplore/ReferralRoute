@@ -1,0 +1,23 @@
+{
+  "name": "referralroute-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ReferralRoute Node.js + Express + MongoDB backend server.",
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.9.5"
+  }
+}

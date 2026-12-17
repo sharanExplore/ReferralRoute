@@ -9,10 +9,18 @@ import {
 /**
  * Creates the /api/contacts router for updating and deleting contacts by ID.
  */
-export function createContactsRouter({ config, authService, contactsService }) {
+export function createContactsRouter({
+  config,
+  authService,
+  extensionPairingService,
+  contactsService,
+}) {
   const router = Router();
   const contactsController = createContactsController({ contactsService });
-  const requireAuth = createRequireAuth({ authService });
+  const requireAuth = createRequireAuth({
+    authService,
+    extensionPairingService,
+  });
   const requireCsrf = createRequireCsrf({ config });
 
   router.use(requireAuth);

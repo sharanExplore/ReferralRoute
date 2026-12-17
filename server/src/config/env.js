@@ -9,6 +9,12 @@ const DEFAULT_COOKIE_SAMESITE = 'lax';
 const DEFAULT_BCRYPT_ROUNDS = 12;
 const DEFAULT_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
 const DEFAULT_RATE_LIMIT_MAX = 20;
+const DEFAULT_PAIRING_CODE_TTL_SECONDS = 300;
+const DEFAULT_PAIRING_MAX_ATTEMPTS = 5;
+const DEFAULT_EXTENSION_ACCESS_TTL = '15m';
+const DEFAULT_EXTENSION_REFRESH_TTL_DAYS = 30;
+const DEFAULT_PAIRING_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+const DEFAULT_PAIRING_RATE_LIMIT_MAX = 10;
 
 const ALLOWED_SAMESITE_VALUES = new Set(['lax', 'strict', 'none']);
 
@@ -31,7 +37,12 @@ export function parseCorsAllowedOrigins(rawOrigins) {
 /**
  * Parses a positive integer environment value with fallback and bounds checking.
  */
-function parsePositiveInt(rawValue, fallback, label, { min = 1, max = Number.MAX_SAFE_INTEGER } = {}) {
+function parsePositiveInt(
+  rawValue,
+  fallback,
+  label,
+  { min = 1, max = Number.MAX_SAFE_INTEGER } = {}
+) {
   if (rawValue === undefined || rawValue === '') {
     return fallback;
   }
@@ -77,7 +88,9 @@ export function loadEnvConfig(sourceEnv = process.env) {
   });
 
   const mongodbUri =
-    typeof sourceEnv.MONGODB_URI === 'string' ? sourceEnv.MONGODB_URI.trim() : '';
+    typeof sourceEnv.MONGODB_URI === 'string'
+      ? sourceEnv.MONGODB_URI.trim()
+      : '';
 
   const corsAllowedOrigins = parseCorsAllowedOrigins(
     sourceEnv.CORS_ALLOWED_ORIGINS
@@ -98,8 +111,28 @@ export function loadEnvConfig(sourceEnv = process.env) {
   const jwtAccessSecret =
     rawJwtSecret || crypto.randomBytes(32).toString('hex');
 
+  const rawExtensionSecret =
+    typeof sourceEnv.JWT_EXTENSION_SECRET === 'string'
+      ? sourceEnv.JWT_EXTENSION_SECRET.trim()
+      : '';
+
+  if (isProduction && rawExtensionSecret && rawExtensionSecret.length < 32) {
+    throw new Error(
+      'JWT_EXTENSION_SECRET must be at least 32 characters when configured.'
+    );
+  }
+
+  // Domain-separate extension JWT secret from website JWT secret
+  const jwtExtensionSecret =
+    rawExtensionSecret ||
+    crypto
+      .createHmac('sha256', jwtAccessSecret)
+      .update('referralroute-extension-jwt-domain')
+      .digest('hex');
+
   const accessTokenTtl =
-    typeof sourceEnv.ACCESS_TOKEN_TTL === 'string' && sourceEnv.ACCESS_TOKEN_TTL.trim()
+    typeof sourceEnv.ACCESS_TOKEN_TTL === 'string' &&
+    sourceEnv.ACCESS_TOKEN_TTL.trim()
       ? sourceEnv.ACCESS_TOKEN_TTL.trim()
       : DEFAULT_ACCESS_TTL;
   const accessTokenMaxAgeMs = parseDurationToMs(accessTokenTtl);
@@ -111,13 +144,13 @@ export function loadEnvConfig(sourceEnv = process.env) {
     { min: 1, max: 90 }
   );
 
-  const cookieSameSite = (
-    sourceEnv.COOKIE_SAMESITE || DEFAULT_COOKIE_SAMESITE
-  )
+  const cookieSameSite = (sourceEnv.COOKIE_SAMESITE || DEFAULT_COOKIE_SAMESITE)
     .trim()
     .toLowerCase();
   if (!ALLOWED_SAMESITE_VALUES.has(cookieSameSite)) {
-    throw new Error(`Invalid COOKIE_SAMESITE configuration: "${cookieSameSite}"`);
+    throw new Error(
+      `Invalid COOKIE_SAMESITE configuration: "${cookieSameSite}"`
+    );
   }
 
   const bcryptRounds = parsePositiveInt(
@@ -141,6 +174,50 @@ export function loadEnvConfig(sourceEnv = process.env) {
     { min: 1 }
   );
 
+  const pairingCodeTtlSeconds = parsePositiveInt(
+    sourceEnv.PAIRING_CODE_TTL_SECONDS,
+    DEFAULT_PAIRING_CODE_TTL_SECONDS,
+    'PAIRING_CODE_TTL_SECONDS',
+    { min: 60, max: 900 }
+  );
+
+  const pairingMaxAttempts = parsePositiveInt(
+    sourceEnv.PAIRING_MAX_ATTEMPTS,
+    DEFAULT_PAIRING_MAX_ATTEMPTS,
+    'PAIRING_MAX_ATTEMPTS',
+    { min: 1, max: 20 }
+  );
+
+  const extensionAccessTokenTtl =
+    typeof sourceEnv.EXTENSION_ACCESS_TOKEN_TTL === 'string' &&
+    sourceEnv.EXTENSION_ACCESS_TOKEN_TTL.trim()
+      ? sourceEnv.EXTENSION_ACCESS_TOKEN_TTL.trim()
+      : DEFAULT_EXTENSION_ACCESS_TTL;
+  const extensionAccessTokenMaxAgeMs = parseDurationToMs(
+    extensionAccessTokenTtl
+  );
+
+  const extensionRefreshTokenTtlDays = parsePositiveInt(
+    sourceEnv.EXTENSION_REFRESH_TOKEN_TTL_DAYS,
+    DEFAULT_EXTENSION_REFRESH_TTL_DAYS,
+    'EXTENSION_REFRESH_TOKEN_TTL_DAYS',
+    { min: 1, max: 90 }
+  );
+
+  const pairingRateLimitWindowMs = parsePositiveInt(
+    sourceEnv.PAIRING_RATE_LIMIT_WINDOW_MS,
+    DEFAULT_PAIRING_RATE_LIMIT_WINDOW_MS,
+    'PAIRING_RATE_LIMIT_WINDOW_MS',
+    { min: 1000 }
+  );
+
+  const pairingRateLimitMax = parsePositiveInt(
+    sourceEnv.PAIRING_RATE_LIMIT_MAX,
+    DEFAULT_PAIRING_RATE_LIMIT_MAX,
+    'PAIRING_RATE_LIMIT_MAX',
+    { min: 1 }
+  );
+
   return {
     nodeEnv,
     isProduction,
@@ -148,6 +225,7 @@ export function loadEnvConfig(sourceEnv = process.env) {
     mongodbUri,
     corsAllowedOrigins,
     jwtAccessSecret,
+    jwtExtensionSecret,
     accessTokenTtl,
     accessTokenMaxAgeMs,
     refreshTokenTtlDays,
@@ -156,6 +234,16 @@ export function loadEnvConfig(sourceEnv = process.env) {
     bcryptRounds,
     authRateLimitWindowMs,
     authRateLimitMax,
+    pairingCodeTtlSeconds,
+    pairingCodeTtlMs: pairingCodeTtlSeconds * 1000,
+    pairingMaxAttempts,
+    extensionAccessTokenTtl,
+    extensionAccessTokenMaxAgeMs,
+    extensionRefreshTokenTtlDays,
+    extensionRefreshTokenMaxAgeMs:
+      extensionRefreshTokenTtlDays * 24 * 60 * 60 * 1000,
+    pairingRateLimitWindowMs,
+    pairingRateLimitMax,
   };
 }
 

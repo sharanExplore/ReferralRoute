@@ -20,3 +20,24 @@ export function createAuthRateLimiter({ config }) {
     },
   });
 }
+
+/**
+ * Creates stricter brute-force rate limiting for pairing code exchange & extension refresh.
+ */
+export function createPairingRateLimiter({ config }) {
+  return rateLimit({
+    windowMs: config.pairingRateLimitWindowMs,
+    limit: config.pairingRateLimitMax,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    handler(_req, res) {
+      return res.status(429).json({
+        success: false,
+        error: {
+          statusCode: 429,
+          message: 'Too many pairing attempts. Please try again later.',
+        },
+      });
+    },
+  });
+}

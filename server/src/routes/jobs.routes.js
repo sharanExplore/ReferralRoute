@@ -13,13 +13,17 @@ import {
 export function createJobsRouter({
   config,
   authService,
+  extensionPairingService,
   jobsService,
   contactsService,
 }) {
   const router = Router();
   const jobsController = createJobsController({ jobsService });
   const contactsController = createContactsController({ contactsService });
-  const requireAuth = createRequireAuth({ authService });
+  const requireAuth = createRequireAuth({
+    authService,
+    extensionPairingService,
+  });
   const requireCsrf = createRequireCsrf({ config });
 
   router.use(requireAuth);

@@ -1,5 +1,9 @@
 import crypto from 'node:crypto';
-import { CSRF_COOKIE_NAME } from '../utils/cookies.js';
+import {
+  ACCESS_COOKIE_NAME,
+  REFRESH_COOKIE_NAME,
+  CSRF_COOKIE_NAME,
+} from '../utils/cookies.js';
 
 /**
  * Constant-time string comparison for CSRF tokens.
@@ -23,17 +27,30 @@ function tokensMatch(cookieToken, headerToken) {
 }
 
 /**
- * Validates double-submit CSRF cookie vs X-CSRF-Token header and Origin allowlist.
+ * Validates double-submit CSRF cookie vs X-CSRF-Token header for cookie-authenticated requests.
+ * Requests authenticated exclusively via explicit Extension Bearer tokens (with no auth cookies)
+ * are immune to ambient-cookie CSRF and are exempt from cookie double-submit checks.
  */
 export function createRequireCsrf({ config }) {
   const allowedOrigins = new Set(config.corsAllowedOrigins);
 
   return function requireCsrf(req, _res, next) {
     const origin = req.get('origin');
-    if (origin && !allowedOrigins.has(origin)) {
+    const isExtensionOrigin =
+      typeof origin === 'string' &&
+      /^(chrome-extension|extension):\/\/[a-p]{32}$/i.test(origin);
+
+    if (origin && !allowedOrigins.has(origin) && !isExtensionOrigin) {
       const err = new Error('Origin not allowed.');
       err.statusCode = 403;
       return next(err);
+    }
+
+    const hasSessionCookies = Boolean(
+      req.cookies?.[ACCESS_COOKIE_NAME] || req.cookies?.[REFRESH_COOKIE_NAME]
+    );
+    if (req.authType === 'extension' && !hasSessionCookies) {
+      return next();
     }
 
     const cookieToken = req.cookies?.[CSRF_COOKIE_NAME];

@@ -39,6 +39,7 @@ export function errorHandler(err, req, res, _next) {
     error: {
       statusCode,
       message,
+      ...(Array.isArray(err?.details) ? { details: err.details } : {}),
     },
   });
 }

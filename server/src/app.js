@@ -1,9 +1,12 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
 import { getDatabaseStatus } from './config/db.js';
+import { createAuthService } from './services/auth.service.js';
 import { createHealthRouter } from './routes/health.routes.js';
+import { createAuthRouter } from './routes/auth.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 /**
@@ -12,6 +15,7 @@ import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 export function createApp({
   config = env,
   readDatabaseStatus = getDatabaseStatus,
+  authStore,
 } = {}) {
   const app = express();
   const allowedOrigins = new Set(config.corsAllowedOrigins);
@@ -34,13 +38,27 @@ export function createApp({
       credentials: true,
     })
   );
+  app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
+
+  const authService = createAuthService({
+    config,
+    ...(authStore ? { store: authStore } : {}),
+  });
 
   app.use(
     '/api/health',
     createHealthRouter({
       config,
       readDatabaseStatus,
+    })
+  );
+
+  app.use(
+    '/api/auth',
+    createAuthRouter({
+      config,
+      authService,
     })
   );
 
